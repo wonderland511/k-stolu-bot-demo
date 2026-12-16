@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
+<meta name="googlebot" content="noindex, nofollow">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0b1210" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#fbfaf6" media="(prefers-color-scheme: light)">
+<title>К столу · как будет выглядеть бот</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='13' fill='%23163931'/%3E%3Cpath d='M7 28h34c-3 8-8 12-17 12S10 36 7 28Z' fill='%23ffeccb'/%3E%3Cpath d='M24 28c0-10 4-16 13-16 0 8-5 12-12 12M21 25C12 24 11 19 11 14c7 0 10 5 10 11Z' fill='%23b5d893'/%3E%3Ccircle cx='23' cy='12' r='4' fill='%23fa9768'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#0b1210; --surface:#111b18; --card:#15221e; --line:rgba(255,255,255,.08); --text:#e9f2ed; --muted:#93a8a0;
+  --accent:#5cc59a; --accent-ink:#06130e; --warn:#f0a37f;
+  --chat:#0e1a16; --dot:rgba(255,255,255,.035); --bub:#1b2a25; --bub-text:#e6efe9; --out:#2a5a44; --out-text:#eaf7ef; --time:#7f978e;
+  --head:#13201c; --kb:#24413a; --kb-text:#d6efe3; --kb-on:#2f8a64; --frame:#1f2e29; --chip:rgba(0,0,0,.35);
+  --radius:22px; --shadow:0 30px 80px -30px rgba(0,0,0,.6);
+}
+@media (prefers-color-scheme: light){
+  :root{
+    --bg:#fbfaf6; --surface:#ffffff; --card:#ffffff; --line:#dce5df; --text:#163931; --muted:#5c736c;
+    --accent:#126453; --accent-ink:#ffffff; --warn:#b4492a;
+    --chat:#dfece5; --dot:#c9ddd2; --bub:#ffffff; --bub-text:#163931; --out:#cdf0c2; --out-text:#163931; --time:#8aa098;
+    --head:#fbfcfb; --kb:#5a7d72; --kb-text:#ffffff; --kb-on:#12634f; --frame:#173c33; --chip:rgba(23,60,51,.42);
+    --shadow:0 30px 70px -35px rgba(23,60,51,.45);
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--accent)}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:10px}
+.wrap{max-width:1220px;margin:0 auto;padding:0 22px}
+
+@keyframes fadeInUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(92,197,154,.0)}50%{box-shadow:0 0 0 6px rgba(92,197,154,.28)}}
+@keyframes rec{0%,100%{opacity:1}50%{opacity:.3}}
+.reveal{animation:fadeInUp .6s ease-out both}
+.reveal.d1{animation-delay:.08s}.reveal.d2{animation-delay:.16s}.reveal.d3{animation-delay:.24s}
+
+/* шапка */
+.top{position:sticky;top:0;z-index:20;backdrop-filter:saturate(1.6) blur(16px);-webkit-backdrop-filter:saturate(1.6) blur(16px);background:color-mix(in srgb,var(--bg) 78%,transparent);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;height:64px;gap:12px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;letter-spacing:-.01em}
+.brand svg{width:34px;height:34px}
+.brand small{font-weight:600;font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:3px 9px;margin-left:4px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:15px;cursor:pointer;text-decoration:none;color:var(--text)}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:transparent}
+
+.hero{padding:54px 0 22px}
+h1{font-size:clamp(34px,5.4vw,60px);line-height:1.04;letter-spacing:-.03em;margin:0 0 14px;font-weight:750}
+.lead{font-size:clamp(16px,1.9vw,19px);color:var(--muted);max-width:760px;margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.chips span{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 13px;font-size:14px;font-weight:600}
+.chips b{color:var(--accent)}
+
+/* подсказка-гид */
+.guide{position:sticky;top:64px;z-index:15;margin:18px 0 0;padding:12px 0;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.guide .g{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px 12px 16px}
+.guide .num{flex:none;width:34px;height:34px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px}
+.guide p{margin:0;font-size:15px;line-height:1.4}
+.guide p small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+.guide .go{margin-left:auto;flex:none}
+
+/* телефоны */
+.tabs{display:none;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:5px;margin:14px 0 4px}
+.tabs button{flex:1;min-height:48px;border:0;background:transparent;border-radius:12px;font-weight:650;font-size:14px;cursor:pointer;position:relative;color:var(--muted)}
+.tabs button[aria-selected="true"]{background:var(--accent);color:var(--accent-ink)}
+.badge{position:absolute;top:5px;right:8px;min-width:20px;height:20px;border-radius:10px;background:#e5534b;color:#fff;font-size:12px;font-weight:800;display:none;align-items:center;justify-content:center;padding:0 6px}
+.badge.on{display:inline-flex}
+.phones{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;margin-top:18px;align-items:start}
+.col h2{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:0 0 4px;font-weight:800;display:flex;align-items:center;gap:8px}
+.col p.role{margin:0 0 12px;color:var(--muted);font-size:14px;min-height:42px}
+.phone{position:relative;height:720px;border:9px solid var(--frame);border-radius:46px;background:var(--surface);overflow:hidden;display:flex;flex-direction:column;box-shadow:var(--shadow);transition:box-shadow .3s}
+.phone.focus{box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 55%,transparent),var(--shadow)}
+.status{height:34px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:6px 24px 0 28px;font-weight:650;font-size:14px;position:relative;background:var(--head)}
+.island{position:absolute;left:50%;top:8px;transform:translateX(-50%);width:96px;height:24px;border-radius:14px;background:#000}
+.status i{font-style:normal;font-size:12px;letter-spacing:1px;opacity:.8}
+.tg{height:56px;flex:none;display:flex;align-items:center;gap:10px;padding:0 14px 0 10px;background:var(--head);border-bottom:1px solid var(--line)}
+.tg .back{font-size:30px;line-height:1;color:#3d9be0;margin-top:-4px}
+.tg svg{width:36px;height:36px;flex:none}
+.tg b{display:block;font-size:15px;line-height:1.15}
+.tg small{color:var(--muted);font-size:12px}
+.log{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:12px 10px 10px;display:flex;flex-direction:column;gap:6px;background-color:var(--chat);background-image:radial-gradient(var(--dot) 1.1px,transparent 1.3px);background-size:15px 15px;scrollbar-width:thin}
+.b{align-self:flex-start;max-width:86%;background:var(--bub);color:var(--bub-text);border-radius:16px 16px 16px 5px;padding:8px 11px 6px;font-size:14.5px;line-height:1.42;box-shadow:0 1px 0 rgba(0,0,0,.12);white-space:pre-line;animation:pop .28s ease-out both;overflow-wrap:anywhere}
+.b .h{display:block;font-weight:700;color:var(--accent);margin-bottom:2px}
+.b .t{display:block;text-align:right;font-size:11px;color:var(--time);margin-top:2px;line-height:1}
+.b.out{align-self:flex-end;background:var(--out);color:var(--out-text);border-radius:16px 16px 5px 16px}
+.b.fwd .f{display:block;font-size:12.5px;color:var(--accent);font-weight:650;margin-bottom:3px}
+.voice{display:flex;align-items:center;gap:9px;white-space:normal}
+.voice .play{width:32px;height:32px;border-radius:50%;background:#3f8f58;display:flex;align-items:center;justify-content:center;flex:none}
+.voice svg.w{flex:1;min-width:90px;height:18px}
+.voice .dur{font-size:12px;opacity:.8;font-weight:650}
+.sys{align-self:center;background:var(--chip);color:#fff;font-size:12.5px;font-weight:650;border-radius:12px;padding:3px 11px;margin:4px 0;animation:pop .28s ease-out both}
+.skip{align-self:center;border:0;cursor:pointer;background:var(--accent);color:var(--accent-ink);font-weight:750;font-size:14px;border-radius:999px;min-height:44px;padding:0 18px;margin:6px 0;animation:pop .28s ease-out both,pulse 2.2s ease-in-out .4s infinite}
+.skip:disabled{animation:none;opacity:.45;cursor:default}
+.kb{display:grid;grid-template-columns:1fr 1fr;gap:5px;align-self:stretch;margin-top:-1px;animation:pop .28s ease-out both}
+.k{min-height:44px;border:0;border-radius:10px;background:var(--kb);color:var(--kb-text);font-weight:650;font-size:13.5px;padding:6px 8px;cursor:pointer;line-height:1.2}
+.k.full{grid-column:1/-1}
+.k:hover:not(:disabled){filter:brightness(1.12)}
+.k.on{background:var(--kb-on);color:#fff;box-shadow:inset 0 0 0 2px rgba(143,209,173,.8)}
+.k:disabled{cursor:default}
+.kb.done .k:not(.on){opacity:.5}
+.bar{flex:none;background:var(--head);border-top:1px solid var(--line);padding:8px 10px calc(10px + env(safe-area-inset-bottom,0px))}
+.sugg{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;scrollbar-width:none}
+.sugg:empty{display:none}
+.sugg button{flex:none;max-width:260px;border:1px solid color-mix(in srgb,var(--accent) 50%,transparent);background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--text);border-radius:14px;min-height:40px;padding:6px 12px;font-size:13px;font-weight:600;cursor:pointer;text-align:left;white-space:pre-line;line-height:1.25;animation:pulse 2.2s ease-in-out .4s infinite}
+.row{display:flex;align-items:center;gap:8px}
+.row .menu{flex:none;background:#e4f0f9;color:#2a86c8;font-weight:650;font-size:13px;border-radius:16px;padding:7px 11px}
+.row input{flex:1;min-width:0;height:44px;border-radius:22px;border:1px solid var(--line);background:var(--surface);color:var(--text);padding:0 14px;font-size:16px}
+.row .send{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:#2a86c8;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.row .send.rec{background:#e5534b}
+.recline{display:none;align-items:center;gap:8px;flex:1;height:44px;padding:0 14px;color:#e5534b;font-weight:700}
+.recline:before{content:"";width:10px;height:10px;border-radius:50%;background:#e5534b;animation:rec 1s infinite}
+.bar.recording .recline{display:flex}.bar.recording input{display:none}
+
+.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:40;display:none;align-items:center;gap:12px;background:var(--text);color:var(--bg);border-radius:16px;padding:10px 10px 10px 16px;box-shadow:var(--shadow);font-weight:600;font-size:14px;max-width:calc(100% - 24px)}
+.toast.on{display:flex;animation:pop .25s ease-out both}
+.toast button{min-height:40px;border:0;border-radius:12px;background:var(--accent);color:var(--accent-ink);font-weight:750;padding:0 14px;cursor:pointer}
+
+/* секции */
+section.s{padding:72px 0 0}
+section.s h2.t{font-size:clamp(26px,3.4vw,38px);letter-spacing:-.025em;line-height:1.1;margin:0 0 8px}
+section.s p.sub{color:var(--muted);margin:0 0 24px;max-width:720px}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px 20px}
+.card .ic{width:42px;height:42px;border-radius:12px;background:color-mix(in srgb,var(--accent) 16%,transparent);display:flex;align-items:center;justify-content:center;font-size:22px;margin-bottom:14px}
+.card h3{margin:0 0 6px;font-size:18px;letter-spacing:-.01em}
+.card p{margin:0;color:var(--muted);font-size:15px}
+.moods{display:flex;flex-wrap:wrap;gap:10px}
+.mood{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 16px;font-weight:650}
+.mood small{display:block;color:var(--muted);font-weight:500;font-size:13px}
+.mood.mg{border-color:color-mix(in srgb,var(--accent) 55%,transparent)}
+.timeline{position:relative;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:8px 24px}
+.tl{display:grid;grid-template-columns:78px 1fr;gap:16px;padding:14px 0;border-bottom:1px solid var(--line)}
+.tl:last-child{border-bottom:0}
+.tl b{font-size:20px;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.tl span{color:var(--muted)}
+.sticker{position:absolute;right:-14px;top:-54px;width:118px;height:118px;border-radius:50%;object-fit:cover;border:5px solid #fff;box-shadow:0 12px 30px -10px rgba(0,0,0,.45);transform:rotate(7deg);z-index:2}
+footer{padding:64px 0 48px;color:var(--muted);font-size:14px}
+footer p{margin:0 0 8px;max-width:820px}
+
+@media (max-width:1180px){
+  .tabs{display:flex}
+  .phones{grid-template-columns:1fr;max-width:460px;margin-left:auto;margin-right:auto}
+  .col{display:none}.col.show{display:block}
+  .col h2,.col p.role{display:none}
+  .phone{height:calc(100svh - 250px);min-height:560px;max-height:760px;border-width:7px;border-radius:38px}
+  .cards{grid-template-columns:1fr 1fr}
+}
+@media (max-width:640px){
+  .wrap{padding:0 14px}
+  .hero{padding:34px 0 8px}
+  .cards{grid-template-columns:1fr}
+  .guide .go{display:none}
+  .phone{border-width:0;border-radius:24px;height:calc(100svh - 230px)}
+  .island{display:none}
+  .sticker{width:92px;height:92px;top:-44px;right:-4px}
+  .brand small{display:none}
+}
+@media (prefers-reduced-motion: reduce){
+  .reveal,.b,.sys,.kb,.toast.on{animation:none}
+  .skip,.sugg button{animation:none}
+  .log{scroll-behavior:auto}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="13" fill="#163931"/><path d="M7 28h34c-3 8-8 12-17 12S10 36 7 28Z" fill="#ffeccb"/><path d="M24 28c0-10 4-16 13-16 0 8-5 12-12 12M21 25C12 24 11 19 11 14c7 0 10 5 10 11Z" fill="#b5d893"/><circle cx="23" cy="12" r="4" fill="#fa9768"/></svg>
+      К столу <small>макет бота · v2</small>
+    </div>
+    <button class="btn" type="button" id="restart">Начать заново</button>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <section class="hero">
+      <h1 class="reveal">Как будет выглядеть бот</h1>
+      <p class="lead reveal d1">Три чата одного Telegram-бота. Нажимайте кнопки, пишите или «наговаривайте» — сообщения приходят в нужные чаты так же, как в настоящем боте.</p>
+      <div class="chips reveal d2">
+        <span><b>8</b> настроений из таблицы</span>
+        <span>Без согласования и лимита</span>
+        <span>Отзыв через час</span>
+        <span>Продукты голосом — одна кнопка</span>
+      </div>
+    </section>
+
+    <div class="guide" id="guide" aria-live="polite">
+      <div class="g">
+        <span class="num" id="gnum">1</span>
+        <p id="gtext">Руководитель выбирает настроение.<small>Кнопки — 8 настроений из таблицы «Еда по настроению».</small></p>
+        <button class="btn go" type="button" id="gopen" hidden>Открыть чат</button>
+      </div>
+    </div>
+
+    <div class="tabs" role="tablist" aria-label="Чаты">
+      <button role="tab" type="button" data-role="boss" aria-selected="true">Руководитель<span class="badge" id="bd-boss"></span></button>
+      <button role="tab" type="button" data-role="admin" aria-selected="false">Ассистент<span class="badge" id="bd-admin"></span></button>
+      <button role="tab" type="button" data-role="wife" aria-selected="false">Жена руководителя<span class="badge" id="bd-wife"></span></button>
+    </div>
+
+    <noscript><p class="card" style="margin-top:16px">Для интерактивного макета нужен JavaScript. Ниже — описание, как работает бот.</p></noscript>
+
+    <div class="phones reveal d3" id="phones">
+      <div class="col show" data-col="boss">
+        <h2>Руководитель</h2><p class="role">Выбирает настроение. Согласовывать ничего не нужно.</p>
+        <div class="phone" data-phone="boss"></div>
+      </div>
+      <div class="col" data-col="admin">
+        <h2>Ассистент</h2><p class="role">Получает задачу, оформляет заказ, видит отзывы.</p>
+        <div class="phone" data-phone="admin"></div>
+      </div>
+      <div class="col" data-col="wife">
+        <h2>Жена руководителя</h2><p class="role">Наговаривает, что купить. Одна кнопка — «Заказать».</p>
+        <div class="phone" data-phone="wife"></div>
+      </div>
+    </div>
+
+    <section class="s">
+      <h2 class="t reveal">Что изменилось в версии 2</h2>
+      <p class="sub reveal d1">По комментариям к макету от 14.12.</p>
+      <div class="cards">
+        <div class="card reveal d1"><div class="ic">🍲</div><h3>Настроение по таблице</h3><p>Кнопки — настроения из «Еда по настроению». Блюда — по оценке из 100. «Не Нра» не предлагаются, одно новое блюдо — строкой «Попробовать».</p></div>
+        <div class="card reveal d2"><div class="ic">⚡️</div><h3>Без согласования</h3><p>Руководитель выбрал — ассистент сразу заказывает, лимита нет. Руководителю приходит только время доставки.</p></div>
+        <div class="card reveal d3"><div class="ic">💬</div><h3>Отзыв через час</h3><p>«Что понравилось? Что не понравилось?» Ответ «пересолено» — и пара «место + блюдо» убирается без подтверждения.</p></div>
+        <div class="card reveal d3"><div class="ic">🎤</div><h3>Продукты голосом</h3><p>Жена руководителя наговаривает список. Ассистент собирает корзину, у неё одна кнопка — «Заказать».</p></div>
+      </div>
+    </section>
+
+    <section class="s">
+      <h2 class="t reveal">8 кнопок настроений</h2>
+      <p class="sub reveal d1">В таблице 10 типов. Два объединены, переименовывать в таблице ничего не нужно. Новый тип в таблице сам станет кнопкой.</p>
+      <div class="moods reveal d2">
+        <div class="mood">😋 Вкусненькое</div><div class="mood">🧀 Жирненькое</div><div class="mood">🍰 Сладенькое</div><div class="mood">🍣 Суши</div>
+        <div class="mood mg">🥗 Healthy<small>Healthy Fresh + Healthy Сладенькое</small></div>
+        <div class="mood mg">🍕 Фастфуд и пицца<small>Фастфудыч + Пицца</small></div>
+        <div class="mood">🍲 Жиденькое</div><div class="mood">🥐 Мучное</div>
+      </div>
+    </section>
+
+    <section class="s">
+      <h2 class="t reveal">Когда бот пишет</h2>
+      <p class="sub reveal d1">Пример для ужина в 19:00. Обед — так же, от 13:00.</p>
+      <div class="timeline reveal d2">
+        <img class="sticker" id="sticker" src="img/kotik.jpg" width="118" height="118" alt="Смешной котик зевает в ожидании ужина" title="Фото: Arria Belli, Wikimedia Commons, CC BY-SA 3.0">
+        <div class="tl"><b>17:00</b><span>Вопрос «Какое сегодня настроение?»</span></div>
+        <div class="tl"><b>17:10</b><span>Одно напоминание, если руководитель не выбрал</span></div>
+        <div class="tl"><b>17:20</b><span>Ассистенту — предупреждение, если заказ не оформлен</span></div>
+        <div class="tl"><b>17:40</b><span>До еды 80 минут: ассистент берёт ближайшее место или сообщает новое время</span></div>
+        <div class="tl"><b>19:00</b><span>Время еды. Если настроение не выбрали — заказа нет</span></div>
+        <div class="tl"><b>20:00</b><span>Отзыв: что понравилось и что нет. Опоздал курьер — час от «Получено»</span></div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Макет. Подборки — из таблицы «Еда по настроению» на 16.12.2026. Места «Бистро А / Б», суммы и время — условные.</p>
+    <p>Суммы — в долларах по курсу PTAX ЦБ Бразилии: 5,7691 R$ за $1 на 16.12.2026 (<a href="https://olinda.bcb.gov.br/olinda/servico/PTAX/versao/v1/odata/CotacaoDolarDia(dataCotacao=@dataCotacao)?@dataCotacao=%2712-16-2026%27&amp;%24format=json" rel="noopener">источник</a>), в скобках — реалы.</p>
+    <p>Котик: <a href="https://commons.wikimedia.org/wiki/File:Cat_tongue_teeth_yawn_(2006;_cropped_2026).jpg" rel="noopener">Arria Belli, Wikimedia Commons</a>, CC BY-SA 3.0.</p>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status"><span id="toastText"></span><button type="button" id="toastGo">Открыть</button></div>
+
+<script>
+(function(){
+"use strict";
+var MOODS=[{"b":"Вкусненькое","i":"😋","p":[["Веган искандер",99,false],["Лазанья",90,false],["Картофельное пюре со сливками",87,false],["Удон",null,true]]},{"b":"Жирненькое","i":"🧀","p":[["Паста с сыром",97,false],["Хачапури",82,false],["Драники",59,false],["Вок",null,true]]},{"b":"Сладенькое","i":"🍰","p":[["Мороженое",95,false],["Нео пахлава",50,false],["Яблочный пирог",40,false],["Блины с джемом",null,true]]},{"b":"Суши","i":"🍣","p":[["Филадельфия",91,false]]},{"b":"Healthy","i":"🥗","p":[["Сырники",78,false],["Кускус",50,false],["Кимчи",42,false],["Смузи боул типа Асай",null,true]]},{"b":"Фастфуд и пицца","i":"🍕","p":[["Картофель фри",80,false],["Бургер",null,false],["Пицца бурата",null,false]]},{"b":"Жиденькое","i":"🍲","p":[["Приворотный суп",98,false],["Рамен",80,false],["Борщ",70,false],["Фо бо",null,true]]},{"b":"Мучное","i":"🥐","p":[["Сэндвич",null,false],["Банг бао",null,true]]}];
+var RATE=5.7691;
+var NAMES={boss:"Руководитель",admin:"Ассистент",wife:"Жена руководителя"};
+var NEG=["пересол","недосол","холодн","остыл","невкусн","не вкусн","не понрав","пережар","недожар","подгор","горел","жестк","жёстк","резинов","испорч","несвеж","не свеж","протух","отврат","ужас","плох","гадост","пресн","переварен","разварен","недовар","сухов","сухое","сухая","сухой","не брать","не заказывать","больше не"];
+var POS=["понрав","вкусн","отличн","хорош","супер","класс","идеальн","свеж","нормальн","прекрасн","шикарн","огонь","топ"];
+var BASKET="Orgânicos da Fátima | 46 | Пятница, 10:00–14:00\nПомидоры органические — 1 кг, без замен\nАвокадо — 2 шт., одно спелое\nПовтор: 7";
+var BASKET2="Orgânicos da Fátima | 28 | Пятница, 10:00–14:00\nПомидоры органические — 1 кг, без замен";
+var LOGO='<svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="13" fill="#163931"/><path d="M7 28h34c-3 8-8 12-17 12S10 36 7 28Z" fill="#ffeccb"/><path d="M24 28c0-10 4-16 13-16 0 8-5 12-12 12M21 25C12 24 11 19 11 14c7 0 10 5 10 11Z" fill="#b5d893"/><circle cx="23" cy="12" r="4" fill="#fa9768"/></svg>';
+var MIC='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3" fill="#fff"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>';
+var SEND='<svg width="18" height="18" viewBox="0 0 24 24"><path d="M3 11.5 21 4l-6.5 17-3.2-7.3L3 11.5Z" fill="#fff"/></svg>';
+var PLAY='<svg width="12" height="12" viewBox="0 0 12 12"><path d="M3 1.5v9l7.5-4.5z" fill="#fff"/></svg>';
+var reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+var narrow=window.matchMedia("(max-width:1180px)");
+var R=["boss","admin","wife"];
+var S,el={};
+
+function $(s,r){return (r||document).querySelector(s)}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function hm(m){var h=Math.floor(m/60)%24,mm=m%60;return (h<10?"0":"")+h+":"+(mm<10?"0":"")+mm}
+function money(c){return "$ "+(c/100/RATE).toFixed(2).replace(".",",")+" (R$ "+Math.floor(c/100)+","+String(c%100).padStart(2,"0")+")"}
+function norm(s){return String(s||"").toLowerCase().replace(/ё/g,"е").replace(/\s+/g," ").trim()}
+function lowerFirst(s){return s.charAt(0).toLowerCase()+s.slice(1)}
+
+function build(){
+  R.forEach(function(r){
+    var ph=$('[data-phone="'+r+'"]');
+    ph.innerHTML='<div class="status"><span class="clock">17:00</span><span class="island"></span><i>●●● ᯤ ▮</i></div>'+
+      '<div class="tg"><span class="back" aria-hidden="true">‹</span>'+LOGO+'<span><b>К столу</b><small>бот · чат: '+NAMES[r].toLowerCase()+'</small></span></div>'+
+      '<div class="log" role="log" aria-live="polite" aria-label="Чат: '+NAMES[r]+'"></div>'+
+      '<div class="bar"><div class="sugg"></div><div class="row"><span class="menu" aria-hidden="true">Меню</span>'+
+      '<span class="recline">Запись… отпустите, чтобы отправить</span>'+
+      '<input type="text" enterkeyhint="send" placeholder="Сообщение" aria-label="Сообщение в чат: '+NAMES[r]+'">'+
+      '<button class="send" type="button" aria-label="Записать голосовое">'+MIC+'</button></div></div>';
+    el[r]={ph:ph,log:$(".log",ph),sugg:$(".sugg",ph),input:$("input",ph),send:$(".send",ph),bar:$(".bar",ph)};
+    var x=el[r];
+    x.input.addEventListener("input",function(){var t=x.input.value.trim();x.send.innerHTML=t?SEND:MIC;x.send.setAttribute("aria-label",t?"Отправить":"Записать голосовое")});
+    x.input.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();submit(r)}});
+    x.send.addEventListener("click",function(){submit(r)});
+  });
+}
+
+function reset(){
+  S={t:17*60,n:24,day:0,meal:null,basket:null,plan:null,fb:{boss:null,wife:null},excl:[],expect:{boss:null,admin:null,wife:null},view:"boss",wifeStarted:false,unread:{boss:0,admin:0,wife:0}};
+  R.forEach(function(r){el[r].log.innerHTML="";el[r].sugg.innerHTML="";el[r].input.value="";el[r].send.innerHTML=MIC;badge(r)});
+  tick(0);
+  sys("boss","Сегодня");sys("admin","Сегодня");sys("wife","Сегодня");
+  bot("admin",{text:"Здесь появляются задачи: заказ еды, корзины, отзывы. Заказ и оплату вы оформляете сами в сервисе доставки или у поставщика.\n"+"Курс 5,7691 R$ за $1 · PTAX ЦБ Бразилии на 16.12.2026.",kb:[[{t:"Таблица",fn:adminTable,keep:true},{t:"Исключения",fn:adminExcl,keep:true}]],group:"menu"},true);
+  bot("wife",{text:"Что нужно домой? Наговорите или напишите — ассистент соберёт корзину."},true);
+  S.meal={id:S.n,status:"ask",mood:"",picks:[],dish:"",score:null,place:"",cents:0,eta:""};
+  askMood();
+  show("boss");
+}
+
+function tick(add){S.t+=add||0;R.forEach(function(r){var c=$(".clock",el[r].ph);if(c)c.textContent=hm(S.t)})}
+
+function scroll(r){var l=el[r].log;requestAnimationFrame(function(){l.scrollTo({top:l.scrollHeight,behavior:reduce?"auto":"smooth"})})}
+
+function add(r,node,quiet){el[r].log.appendChild(node);scroll(r);if(!quiet)notify(r)}
+
+function sys(r,text){var d=document.createElement("div");d.className="sys";d.textContent=text;add(r,d,true)}
+
+function bot(r,o,quiet){
+  var d=document.createElement("div");d.className="b";
+  d.innerHTML=(o.head?'<b class="h">'+esc(o.head)+"</b>":"")+esc(o.text||"")+'<span class="t">'+hm(S.t)+"</span>";
+  add(r,d,quiet);
+  if(o.kb){
+    if(o.group){[].forEach.call(el[r].log.querySelectorAll('.kb[data-group="'+o.group+'"]:not(.done)'),function(k){k.classList.add("done");[].forEach.call(k.querySelectorAll("button"),function(b){b.disabled=true})})}
+    var kb=document.createElement("div");kb.className="kb";if(o.group)kb.dataset.group=o.group;
+    o.kb.forEach(function(row){row.forEach(function(btn){
+      var b=document.createElement("button");b.type="button";b.className="k"+(row.length===1?" full":"");b.textContent=btn.t;
+      if(btn.key)b.dataset.key=btn.key;
+      b.addEventListener("click",function(){
+        if(b.disabled)return;
+        if(!btn.keep){b.classList.add("on");b.textContent=btn.t+" ✓";kb.classList.add("done");[].forEach.call(kb.querySelectorAll("button"),function(x){x.disabled=true})}
+        if(btn.key){[].forEach.call(document.querySelectorAll('[data-key="'+btn.key+'"]'),function(x){x.disabled=true;x.parentNode.classList.add("done")})}
+        btn.fn();
+      });
+      kb.appendChild(b);
+    })});
+    add(r,kb,true);
+  }
+  return d;
+}
+
+function me(r,text){var d=document.createElement("div");d.className="b out";d.innerHTML=esc(text)+'<span class="t">'+hm(S.t)+" ✓✓</span>";add(r,d,true)}
+
+function voiceNode(dur,out,fwd){
+  var d=document.createElement("div");d.className="b"+(out?" out":"")+(fwd?" fwd":"");
+  var bars="",hs=[4,7,11,6,13,9,15,8,12,5,10,14,7,11,6,9,13,5,8,12,6,10];
+  hs.forEach(function(h,i){bars+='<rect x="'+i*5+'" y="'+(18-h)/2+'" width="3" height="'+h+'" rx="1.5" fill="'+(i<8?"#3f8f58":"#8fc69a")+'"/>'});
+  d.innerHTML=(fwd?'<span class="f">Переслано от: '+esc(fwd)+"</span>":"")+'<span class="voice"><span class="play">'+PLAY+'</span><svg class="w" viewBox="0 0 110 18" preserveAspectRatio="none">'+bars+'</svg><span class="dur">'+dur+'</span></span><span class="t">'+hm(S.t)+(out?" ✓✓":"")+"</span>";
+  return d;
+}
+
+function skip(r,label,fn){
+  var b=document.createElement("button");b.type="button";b.className="skip";b.textContent=label;
+  b.addEventListener("click",function(){if(b.disabled)return;b.disabled=true;fn()});
+  add(r,b,true);
+}
+
+function suggest(r,list){
+  var box=el[r].sugg;box.innerHTML="";
+  (list||[]).forEach(function(s){var b=document.createElement("button");b.type="button";b.textContent=s;b.addEventListener("click",function(){el[r].input.value="";route(r,s)});box.appendChild(b)});
+}
+
+function submit(r){
+  var t=el[r].input.value.trim();
+  if(t){el[r].input.value="";el[r].send.innerHTML=MIC;route(r,t);return}
+  // «запись» голосового
+  var bar=el[r].bar;if(bar.classList.contains("recording"))return;
+  bar.classList.add("recording");el[r].send.classList.add("rec");
+  setTimeout(function(){bar.classList.remove("recording");el[r].send.classList.remove("rec");voice(r)},reduce?200:1100);
+}
+
+function route(r,text){
+  el[r].sugg.innerHTML="";me(r,text);
+  if(S.expect[r]){var f=S.expect[r];return f(text)}
+  if(r==="boss")return bossText(text);
+  if(r==="wife")return wifeIncoming(text,false);
+  if(/^https:\/\/docs\.google\.com\/spreadsheets\/d\//.test(text)){bot("admin",{text:"Ссылка сохранена. Загружаю таблицу…"});return adminTable()}
+  bot("admin",{text:"Выберите действие в меню или откройте заявку."});
+}
+
+function voice(r){
+  var dur="0:"+String(6+Math.floor(Math.random()*20)).padStart(2,"0");
+  el[r].sugg.innerHTML="";add(r,voiceNode(dur,true),true);
+  if(r==="admin")return bot("admin",{text:"Таблицу можно прислать файлом .xlsx или .csv. Остальное пишите текстом."});
+  if(r==="boss")return bossVoice(dur);
+  wifeIncoming("🎤 Голосовое сообщение",dur);
+}
+
+function forward(r,dur,text){
+  if(dur)add("admin",voiceNode(dur,false,NAMES[r]));
+  else{var d=bot("admin",{text:text});d.classList.add("fwd");d.insertAdjacentHTML("afterbegin",'<span class="f">Переслано от: '+esc(NAMES[r])+"</span>")}
+}
+
+/* ---------- руководитель: настроение → блюдо ---------- */
+function askMood(lead){
+  var m=S.meal;m.status="ask";m.mood="";
+  var rows=[],pair=[];
+  MOODS.forEach(function(x,i){pair.push({t:x.i+" "+x.b,fn:function(){pickMood(i)}});if(pair.length===2){rows.push(pair);pair=[]}});
+  if(pair.length)rows.push(pair);
+  rows.push([{t:"Пропустить",fn:skipMeal}]);
+  bot("boss",{head:(lead?lead+" · ":"")+"Ужин к 19:00 · Рио",text:"Какое сегодня настроение?",kb:rows,group:"boss-meal"});
+  suggest("boss",["Хочу что-нибудь с рыбой"]);
+  guide(1,"boss","Руководитель выбирает настроение.","Кнопки — 8 настроений из таблицы. Можно и написать своё пожелание.");
+}
+function pickMood(i){
+  var m=S.meal,x=MOODS[i];m.status="pick";m.mood=x.b;m.picks=x.p;
+  el.boss.sugg.innerHTML="";
+  var lines=["Под настроение «"+x.b+"»"],rows=[],n=0;
+  x.p.forEach(function(p){
+    if(p[2]){lines.push("","Попробовать: "+p[0]+" — пока без оценки");rows.push([{t:p[0],fn:function(){chooseDish(p)}}])}
+    else{n++;var k=n;lines.push(n+". "+p[0]+(p[1]!=null?" · "+p[1]:""));rows.push([{t:k+". "+p[0],fn:function(){chooseDish(p)}}])}
+  });
+  var notes=S.excl.filter(function(e){return e.mood===x.b}).map(function(e){return e.dish+" из «"+e.place+"» убран: "+e.reason});
+  if(notes.length)lines.push("",notes.join("\n"));
+  rows.push([{t:"Пусть выберет ассистент",fn:anyDish}],[{t:"Другое настроение",fn:function(){askMood()}}]);
+  bot("boss",{text:lines.join("\n"),kb:rows,group:"boss-meal"});
+  guide(2,"boss","Подборка по оценке из 100.","До трёх блюд с высокой оценкой и одно новое — «Попробовать». «Не Нра» не показываются.");
+}
+function chooseDish(p){var m=S.meal;m.dish=p[0];m.score=p[1];m.status="new";tick(1);bot("boss",{text:"Принято. Ассистент закажет и напишет, когда привезут."});adminTask("Новая заявка")}
+function anyDish(){var m=S.meal;m.dish="";m.score=null;m.status="new";tick(1);bot("boss",{text:"Принято. Ассистент выберет блюдо, закажет и напишет, когда привезут."});adminTask("Новая заявка")}
+function wish(text){var m=S.meal;m.mood="Своё пожелание";m.dish=text.slice(0,80);m.score=null;m.picks=[];m.status="new";tick(1);bot("boss",{text:"Принято. Ассистент закажет и напишет, когда привезут."});adminTask("Пожелание руководителя")}
+function skipMeal(){S.meal.status="skip";el.boss.sugg.innerHTML="";bot("boss",{text:"Сегодня пропускаем."});bot("admin",{text:"№ "+S.meal.id+" · Ужин · руководитель пропустил."});skip("boss","⏩ Завтра, 17:00",nextDay);guide(1,"boss","Пропущено — заказа не будет.","Нажмите «⏩ Завтра», чтобы пройти сценарий заново.")}
+function bossText(t){
+  var m=S.meal;
+  if(m&&(m.status==="ask"||m.status==="pick"))return wish(t);
+  if(S.fb.boss)return feedbackText("boss",t);
+  bot("boss",{text:"Передал ассистенту."});forward("boss",null,"Сообщение руководителя:\n«"+t+"»");
+}
+function bossVoice(dur){
+  var m=S.meal;
+  if(m&&(m.status==="ask"||m.status==="pick")){forward("boss",dur);return wish("🎤 Голосовое пожелание")}
+  if(S.fb.boss)return feedbackVoice("boss",dur);
+  bot("boss",{text:"Передал ассистенту."});forward("boss",dur);
+}
+
+/* ---------- ассистент: заказ без согласования ---------- */
+function adminTask(lead){
+  var m=S.meal,lines=["№ "+m.id+" · Ужин к 19:00 · Ждёт заказа","Руководитель · «"+m.mood+"»"];
+  lines.push(m.dish?m.dish+(m.score!=null?" · оценка "+m.score:""):"Блюдо — на ваш выбор из подборки.");
+  var spare=m.picks.filter(function(p){return p[0]!==m.dish}).map(function(p){return p[0]+(p[1]!=null?" "+p[1]:"")});
+  if(spare.length)lines.push("Запасные: "+spare.join(", "));
+  var names=m.dish?[m.dish]:m.picks.map(function(p){return p[0]});
+  var bans=S.excl.filter(function(e){return names.indexOf(e.dish)>=0});
+  if(bans.length)lines.push("Не брать: "+bans.map(function(e){return e.dish+" · "+e.place+" — "+e.reason}).join("; "));
+  bot("admin",{head:lead,text:lines.join("\n"),kb:[[{t:"Оформлено",fn:placeStart}],[{t:"Другое блюдо",fn:nextDish},{t:"Не успеваем",fn:lateStart}]],group:"admin-meal"});
+  guide(3,"admin","Ассистенту пришла задача.","Нажмите «Оформлено» — согласовывать с руководителем не нужно, лимита нет.");
+}
+function excluded(dish,place){return S.excl.filter(function(e){return norm(e.dish)===norm(dish)&&norm(e.place)===norm(place)})[0]}
+function placeStart(){
+  var m=S.meal;
+  bot("admin",{text:"Пришлите: Место | сумма в R$ с доставкой | время ЧЧ:ММ\nНапример: Бистро А | 88 | 18:55"+(m.dish?"":"\nБлюдо не выбрано — напишите его первым: Блюдо | Место | сумма | ЧЧ:ММ")});
+  S.expect.admin=placeText;
+  var first=m.dish?"":(m.picks[0]?m.picks[0][0]:"Блюдо")+" | ";
+  suggest("admin",excluded(m.dish||(m.picks[0]||[""])[0],"Бистро А")?[first+"Бистро А | 88 | 18:55",first+"Бистро Б | 72 | 18:50"]:[first+"Бистро А | 88 | 18:55"]);
+  guide(4,"admin","Место, сумма и время — одной строкой.","Нажмите подсказку над полем ввода или напишите своё.");
+}
+function placeText(t){
+  var m=S.meal,p=t.split("|").map(function(s){return s.trim()});
+  if(p.length<3||p.length>4)return bot("admin",{text:"Формат: Место | сумма | ЧЧ:ММ. Например: Бистро А | 88 | 18:55"});
+  var dish=p.length===4?p[0]:m.dish,place=p[p.length-3],amount=p[p.length-2].replace("R$","").replace(/\s/g,"").replace(",","."),eta=p[p.length-1];
+  if(!dish)return bot("admin",{text:"Блюдо не выбрано. Напишите его первым: Блюдо | Место | сумма | ЧЧ:ММ"});
+  if(!/^\d{1,6}(\.\d{1,2})?$/.test(amount)||!/^([01]?\d|2[0-3]):[0-5]\d$/.test(eta))return bot("admin",{text:"Формат: Место | сумма | ЧЧ:ММ. Например: Бистро А | 88 | 18:55"});
+  var ban=excluded(dish,place);
+  if(ban){bot("admin",{text:"«"+dish+"» в «"+place+"» исключено по отзыву: "+ban.reason+". Выберите другое место или блюдо."});return suggest("admin",["Бистро Б | 72 | 18:50"])}
+  S.expect.admin=null;el.admin.sugg.innerHTML="";
+  if(eta.length===4)eta="0"+eta;
+  m.dish=dish;m.place=place;m.cents=Math.round(parseFloat(amount)*100);m.eta=eta;m.status="placed";tick(6);
+  bot("admin",{head:"Оформлено · "+money(m.cents),text:"Курс PTAX ЦБ Бразилии 5,7691 на 16.12.2026.\nРуководителю отправлено время доставки.",kb:[[{t:"В пути",fn:way},{t:"Получено",fn:received,key:"got"+m.id}]],group:"admin-meal"});
+  bot("boss",{head:"Ужин заказан",text:m.dish+" · "+m.place+"\nПривезут к "+m.eta+"."+(m.eta>"19:00"?"\nЭто позже, чем планировали (19:00).":""),kb:[[{t:"Получено",fn:received,key:"got"+m.id}]],group:"boss-meal"});
+  guide(5,"boss","Руководитель видит только время доставки — без цены.","Ассистент: «В пути». Руководитель: «Получено».");
+}
+function nextDish(){
+  var m=S.meal,names=m.picks.map(function(p){return p[0]});
+  if(!names.length){bot("admin",{text:"В подборке больше нет блюд. Можно заказать своё: в «Оформлено» укажите блюдо первым."});return adminTask("Задача")}
+  var i=names.indexOf(m.dish);i=(i+1)%names.length;m.dish=m.picks[i][0];m.score=m.picks[i][1];
+  adminTask("Блюдо заменено. Руководителя не спрашиваем.");
+}
+function lateStart(){bot("admin",{text:"Во сколько реально привезут? Пришлите время ЧЧ:ММ — руководитель получит одно сообщение."});S.expect.admin=lateText;suggest("admin",["19:35"])}
+function lateText(t){
+  if(!/^([01]?\d|2[0-3]):[0-5]\d$/.test(t))return bot("admin",{text:"Нужно время в формате ЧЧ:ММ."});
+  S.expect.admin=null;bot("boss",{text:"Ужин задерживается. Привезут примерно к "+t+"."});adminTask("Руководителю отправлено новое время.");
+}
+function way(){var m=S.meal;if(m.status!=="placed")return;m.status="way";S.t=Math.max(S.t,18*60+40);tick(0);
+  bot("boss",{text:"Курьер в пути.",kb:[[{t:"Получено",fn:received,key:"got"+m.id}]],group:"boss-meal"});
+  bot("admin",{text:"№ "+m.id+" · в пути. Получение отметит руководитель или вы.",kb:[[{t:"Получено",fn:received,key:"got"+m.id}]],group:"admin-meal"},true);
+}
+function received(){
+  var m=S.meal;if(m.status!=="placed"&&m.status!=="way")return;m.status="done";
+  var arrive=parseInt(m.eta.slice(0,2),10)*60+parseInt(m.eta.slice(3),10);S.t=Math.max(S.t,arrive+1);tick(0);m.doneAt=S.t;
+  bot("boss",{text:"Приятного аппетита! Через час спрошу, как ужин."});
+  bot("admin",{text:"№ "+m.id+" · "+m.place+" · "+m.dish+" · получено."},true);
+  skip("boss","⏩ Прошёл час",askFeedback);
+  guide(6,"boss","Через час бот спросит про ужин.","Нажмите «⏩ Прошёл час». Если курьер приехал раньше 19:00, час считается от 19:00.");
+}
+
+/* ---------- отзыв ---------- */
+function askFeedback(){
+  var m=S.meal;S.t=Math.max(19*60,m.doneAt)+60;tick(0);
+  S.fb.boss={kind:"meal"};S.fb.wife={kind:"meal"};
+  ["boss","wife"].forEach(function(r){
+    bot(r,{head:"Как ужин?",text:"№ "+m.id+" · "+m.place+" · "+m.dish+"\nЧто понравилось? Что не понравилось?",kb:[[{t:"👍 Всё понравилось",fn:function(){fbOk(r)}},{t:"Пропустить",fn:function(){fbSkip(r)}}]],group:r+"-fb"},r==="boss");
+  });
+  suggest("boss",["Вкусно, но пересолено.","Всё было отлично!"]);suggest("wife",["Очень вкусно"]);
+  guide(7,"boss","Ответьте текстом или голосом.","«Пересолено» — и бот сам уберёт эту пару «место + блюдо». Подтверждать не нужно.");
+}
+function analyze(text){
+  var pos=[],neg=[];
+  text.split(/[.;!?\n]+|,|\s+но\s+|\s+однако\s+/i).forEach(function(seg){
+    seg=seg.trim().replace(/^(но|а|однако|и)\s+/i,"").trim();if(!seg)return;var low=norm(seg);
+    if(NEG.some(function(w){return low.indexOf(w)>=0}))neg.push(seg);else if(POS.some(function(w){return low.indexOf(w)>=0}))pos.push(seg);
+  });
+  return [pos,neg];
+}
+function afterFb(r){S.fb[r]=null;el[r].sugg.innerHTML="";if(r==="boss"&&S.meal.status==="done"&&!S.meal.next){S.meal.next=true;skip("boss","⏩ Завтра, 17:00",nextDay)}
+  if(r==="boss")guide(8,"boss","Завтра закажите то же блюдо.","Ассистент увидит «Не брать», а бот не примет исключённую пару. Потом — чат жены руководителя: ответ на «Как ужин?» и список продуктов голосом.")}
+function fbOk(r){var fb=S.fb[r];if(!fb)return;bot(r,{text:"Спасибо! Рад, что понравилось."});bot("admin",{text:"👍 "+NAMES[r]+": всё понравилось · "+fbShort(fb)});afterFb(r)}
+function fbSkip(r){var fb=S.fb[r];if(!fb)return;bot(r,{text:"Хорошо, больше не спрашиваю об этой доставке."});afterFb(r)}
+function fbShort(fb){return fb.kind==="meal"?"№ "+S.meal.id+" · "+S.meal.place+" · "+S.meal.dish:"№ "+S.basket.id+" · "+S.basket.supplier}
+function toBasket(r,label){return r==="wife"?[[{t:"Это заявка на продукты",fn:function(){newBasket(label,"Новая заявка (из ответа на отзыв)");bot("wife",{text:"Ассистент соберёт корзину — пришлю её сюда."})}}]]:[]}
+function feedbackText(r,t){
+  var fb=S.fb[r];
+  if(fb.kind==="basket"){bot(r,{text:"Передано ассистенту. Учтём в следующем заказе."});bot("admin",{text:"Отзыв · "+NAMES[r]+" · "+fbShort(fb)+"\n«"+t+"»",kb:toBasket(r,t)});S.fb[r]=null;el[r].sugg.innerHTML="";return wifeAfterFb()}
+  var a=analyze(t),pos=a[0],neg=a[1],m=S.meal;
+  if(!pos.length&&!neg.length){bot(r,{text:"Передал ассистенту."});bot("admin",{text:"Отзыв, который бот не разобрал · "+NAMES[r]+" · "+fbShort(fb)+"\n«"+t+"»",kb:[[{t:"Исключить: "+m.dish+" · "+m.place,fn:function(){banPair("по отзыву")}}]].concat(toBasket(r,t))});return afterFb(r)}
+  var lines=["Учёл"];
+  if(pos.length)lines.push("Понравилось: "+pos.map(lowerFirst).join("; ")+".");
+  if(neg.length)lines.push("Не понравилось: "+neg.map(lowerFirst).join("; ")+".");
+  if(neg.length){addExcl(neg.map(lowerFirst).join("; "));lines.push("",m.dish+" из «"+m.place+"» больше не предлагаю.")}
+  bot(r,{text:lines.join("\n")});
+  bot("admin",{head:"Отзыв · "+NAMES[r],text:fbShort(fb)+"\n«"+t+"»"+(neg.length?"\nИсключено: "+m.dish+" · "+m.place:""),kb:neg.length?[[{t:"Вернуть блюдо",fn:unban}]]:null});
+  afterFb(r);
+}
+function feedbackVoice(r,dur){
+  var fb=S.fb[r],m=S.meal;forward(r,dur);
+  var kb=(fb.kind==="meal"?[[{t:"Исключить: "+m.dish+" · "+m.place,fn:function(){banPair("по голосовому отзыву")}}]]:[]).concat(toBasket(r,"🎤 Голосовое сообщение"));
+  bot("admin",{text:"🎤 Голосовое сообщение · отзыв · "+NAMES[r]+"\n"+fbShort(fb)+(fb.kind==="meal"?"\nЕсли что-то не понравилось — исключите пару «место + блюдо».":""),kb:kb.length?kb:null});
+  bot(r,{text:"Передано ассистенту. Учтём в следующем заказе."});
+  if(fb.kind==="basket"){S.fb[r]=null;el[r].sugg.innerHTML="";return wifeAfterFb()}
+  afterFb(r);
+}
+function addExcl(reason){var m=S.meal;if(!excluded(m.dish,m.place))S.excl.push({dish:m.dish,place:m.place,reason:reason,mood:m.mood})}
+function banPair(reason){addExcl(reason);bot("admin",{text:"Исключено: "+S.meal.dish+" · "+S.meal.place+". Руководителя не спрашиваем."})}
+function unban(){var m=S.meal;S.excl=S.excl.filter(function(e){return !(e.dish===m.dish&&e.place===m.place)});bot("admin",{text:"Вернула в подборку: "+m.dish+" · "+m.place+"."})}
+function nextDay(){
+  S.day++;S.n++;S.t=17*60;tick(0);sys("boss","Завтра");sys("admin","Завтра");
+  S.meal={id:S.n,status:"ask",mood:"",picks:[],dish:"",score:null,place:"",cents:0,eta:""};
+  askMood();
+  if(S.excl.length)guide(1,"boss","Новый день. Выберите то же настроение.","В подборке появится строка «… убран», ассистент увидит «Не брать».");
+}
+function adminTable(){bot("admin",{text:"Таблица загружена 16.12 17:00 · ссылка\nБлюд: 78, типов настроения: 10 → кнопок: 8.\nВкладка «Рестики», мест: 0.\n\nЧтобы заменить таблицу, пришлите ссылку или файл .xlsx / .csv."})}
+function adminExcl(){bot("admin",{text:S.excl.length?"Исключённые пары «место + блюдо»:\n"+S.excl.map(function(e){return "• "+e.dish+" · "+e.place+" — "+e.reason}).join("\n"):"Исключений нет."})}
+
+/* ---------- жена руководителя: корзина голосом ---------- */
+function wifeIncoming(label,dur){
+  if(S.fb.wife){return dur?feedbackVoice("wife",dur):feedbackText("wife",label)}
+  S.wifeStarted=true;
+  var b=S.basket;
+  if(b&&(b.status==="new"||b.status==="offer")){
+    b.status="new";b.notes.push(hm(S.t)+" · "+label);
+    [].forEach.call(el.wife.log.querySelectorAll('.kb[data-group="wife-basket"]'),function(k){k.classList.add("done");[].forEach.call(k.querySelectorAll("button"),function(x){x.disabled=true})});
+    bot("wife",{text:"Передано ассистенту. Корзину обновим, второй заказ не создаём."});
+    if(dur)forward("wife",dur);
+    return adminBasket("Изменение к корзине");
+  }
+  bot("wife",{text:"Передано ассистенту. Корзину пришлю сюда."});
+  if(dur)forward("wife",dur);
+  newBasket(label,"Новая заявка");
+}
+function newBasket(label,lead){S.wifeStarted=true;S.n++;S.basket={id:S.n,status:"new",supplier:"",cents:0,slot:"",items:"",repeat:0,notes:[label],plan:false};adminBasket(lead)}
+function adminBasket(lead){
+  var b=S.basket,st=b.status,lines=["№ "+b.id+" · Продукты · "+{new:"Ждёт корзины",offer:"Корзина ждёт «Заказать»",approved:"Можно оформлять",placed:"Оформлено",way:"В пути"}[st],"Жена руководителя · 16.12.2026"];
+  if(b.supplier)lines.push("Корзина · "+b.supplier,b.slot,b.items,"Итого с доставкой "+money(b.cents));
+  if(st==="new")lines.push("","Пожелания: "+b.notes.join("\n"));
+  var kb=null;
+  if(st==="new")kb=[[{t:"Собрать корзину",fn:basketStart}]];
+  if(st==="approved")kb=[[{t:"Оформлено",fn:basketPlaced}],[{t:"Изменить корзину",fn:basketStart}]];
+  if(st==="placed")kb=[[{t:"В пути",fn:basketWay},{t:"Получено",fn:basketGot,key:"bgot"+b.id}]];
+  bot("admin",{head:lead,text:lines.join("\n"),kb:kb,group:"admin-basket"});
+  if(st==="new")guide(3,"admin","Голосовое ушло ассистенту.","Ассистент слушает его и нажимает «Собрать корзину».");
+  if(st==="approved")guide(4,"admin","Жена руководителя нажала «Заказать».","Ассистент оформляет у поставщика и отмечает «Оформлено».");
+}
+function basketStart(){
+  bot("admin",{text:"Пришлите корзину. Первая строка — поставщик | сумма в R$ с доставкой | когда привезут. Дальше — позиции. «Повтор: 7» — напоминать каждые 7 дней."});
+  S.expect.admin=basketText;suggest("admin",[S.basket.plan?BASKET2:BASKET]);
+}
+function basketText(t){
+  var lines=t.split("\n").map(function(s){return s.trim()}).filter(Boolean),head=(lines[0]||"").split("|").map(function(s){return s.trim()});
+  var amount=(head[1]||"").replace("R$","").replace(/\s/g,"").replace(",",".");
+  if(lines.length<2||head.length!==3||!/^\d{1,6}(\.\d{1,2})?$/.test(amount))return bot("admin",{text:"Не получилось разобрать. Первая строка: Поставщик | сумма | срок, дальше — позиции."});
+  var b=S.basket,rep=lines[lines.length-1].match(/^повтор\s*:?\s*(0|7|14|28)/i);
+  if(rep){b.repeat=parseInt(rep[1],10);lines.pop()}
+  S.expect.admin=null;el.admin.sugg.innerHTML="";
+  b.supplier=head[0];b.cents=Math.round(parseFloat(amount)*100);b.slot=head[2];b.items=lines.slice(1).join("\n");b.status="offer";tick(2);
+  wifeOffer(b.plan&&!b.edited?"Как в прошлый раз?":"");b.edited=true;
+  bot("admin",{text:"Корзина отправлена жене руководителя. Ждём «Заказать»."});
+  guide(4,"wife","Жене руководителя пришла корзина.","Одна кнопка — «Заказать». Изменить можно голосом.");
+}
+function wifeOffer(lead){
+  var b=S.basket;
+  bot("wife",{head:lead||("Корзина · "+b.supplier),text:(lead?"Корзина · "+b.supplier+"\n":"")+b.slot+"\n"+b.items+"\nИтого с доставкой "+money(b.cents),kb:[[{t:"Заказать",fn:wifeOrder}]],group:"wife-basket"});
+}
+function wifeOrder(){var b=S.basket;if(b.status!=="offer")return;b.status="approved";bot("wife",{text:"Передано ассистенту — он оформит заказ."+(b.repeat?" Напомню через "+b.repeat+" дн.":"")});adminBasket("Жена руководителя нажала «Заказать».")}
+function basketPlaced(){var b=S.basket;b.status="placed";bot("wife",{text:"Заказ оформлен. Привезут: "+b.slot+"."});adminBasket("Отмечено как оформленное.")}
+function basketWay(){var b=S.basket;if(b.status!=="placed")return;b.status="way";bot("wife",{text:"Курьер в пути.",kb:[[{t:"Получено",fn:basketGot,key:"bgot"+b.id}]],group:"wife-basket"})}
+function basketGot(){var b=S.basket;if(b.status!=="placed"&&b.status!=="way")return;b.status="done";bot("wife",{text:"Спасибо! Через час спрошу, как вам заказ."});bot("admin",{text:"№ "+b.id+" · "+b.supplier+" · получено."},true);skip("wife","⏩ Прошёл час",function(){
+  S.fb.wife={kind:"basket"};bot("wife",{head:"Как вам заказ?",text:"№ "+b.id+" · "+b.supplier+" · "+b.items.split("\n")[0]+"\nЧто понравилось? Что не понравилось?",kb:[[{t:"👍 Всё понравилось",fn:function(){fbOk("wife");wifeAfterFb()}},{t:"Пропустить",fn:function(){fbSkip("wife");wifeAfterFb()}}]],group:"wife-fb"});
+  guide(5,"wife","Отзыв о продуктах — тоже голосом.","Нажмите микрофон: голосовое уйдёт ассистенту.");
+})}
+function wifeAfterFb(){var b=S.basket;if(!b||b.repeat<1||b.afterFb)return;b.afterFb=true;skip("wife","⏩ Через "+b.repeat+" дней",repeatBasket)}
+function repeatBasket(){
+  var old=S.basket;S.n++;S.basket={id:S.n,status:"offer",supplier:old.supplier,cents:old.cents,slot:old.slot,items:old.items,repeat:old.repeat,notes:[],plan:true};
+  sys("wife","Через "+old.repeat+" дней");tick(0);wifeOffer("Как в прошлый раз?");
+  bot("admin",{text:"Жене руководителя отправлено напоминание: № "+S.n+" · "+old.supplier+"."},true);
+  guide(6,"wife","«Как в прошлый раз?» — та же корзина.","Нажмите «Заказать» или наговорите, что поменять: второй заказ не создастся.");
+}
+
+/* ---------- гид, вкладки, уведомления ---------- */
+var focusRole="boss";
+function guide(n,r,text,small){
+  $("#gnum").textContent=n;$("#gtext").innerHTML=esc(text)+"<small>"+esc(small)+"</small>";
+  focusRole=r;
+  R.forEach(function(x){el[x].ph.classList.toggle("focus",x===r&&!narrow.matches)});
+  var go=$("#gopen");go.hidden=!(narrow.matches&&S.view!==r);go.textContent="Открыть: "+NAMES[r].toLowerCase();
+}
+function notify(r){
+  if(!narrow.matches||S.view===r)return;
+  S.unread[r]++;badge(r);
+  $("#toastText").textContent="Новое сообщение · "+NAMES[r];$("#toastGo").dataset.role=r;
+  var t=$("#toast");t.classList.add("on");clearTimeout(notify.h);notify.h=setTimeout(function(){t.classList.remove("on")},3200);
+  $("#gopen").hidden=!(S.view!==focusRole);
+}
+function badge(r){var b=$("#bd-"+r);var n=S?S.unread[r]:0;b.textContent=n;b.classList.toggle("on",n>0)}
+function show(r){
+  S.view=r;S.unread[r]=0;badge(r);
+  [].forEach.call(document.querySelectorAll(".tabs button"),function(b){b.setAttribute("aria-selected",b.dataset.role===r?"true":"false")});
+  [].forEach.call(document.querySelectorAll(".col"),function(c){c.classList.toggle("show",c.dataset.col===r)});
+  $("#gopen").hidden=!(narrow.matches&&r!==focusRole);
+  scroll(r);
+}
+[].forEach.call(document.querySelectorAll(".tabs button"),function(b){b.addEventListener("click",function(){show(b.dataset.role)})});
+$("#toastGo").addEventListener("click",function(){show(this.dataset.role);$("#toast").classList.remove("on")});
+$("#gopen").addEventListener("click",function(){show(focusRole);$("#phones").scrollIntoView({behavior:reduce?"auto":"smooth",block:"start"})});
+$("#restart").addEventListener("click",reset);
+narrow.addEventListener("change",function(){R.forEach(function(x){el[x].ph.classList.toggle("focus",x===focusRole&&!narrow.matches)});$("#gopen").hidden=!(narrow.matches&&S.view!==focusRole)});
+
+build();reset();
+window.__demo={S:function(){return S},route:route,voice:voice,show:show};
+})();
+</script>
+<script type="module">
+(async () => {
+  try{
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const { animate } = await import("https://cdn.jsdelivr.net/npm/motion@11/+esm");
+    // Только микро-анимации нажатий: видимость контента от скрипта не зависит.
+    const press = (el) => animate(el, { scale: 0.95 }, { duration: 0.12 });
+    const release = (el) => animate(el, { scale: 1 }, { type: "spring", stiffness: 500, damping: 22 });
+    document.addEventListener("pointerdown", (e) => { const b = e.target.closest(".k,.skip,.btn,.sugg button,.send,.tabs button"); if (b && !b.disabled) press(b); });
+    document.addEventListener("pointerup", (e) => { const b = e.target.closest(".k,.skip,.btn,.sugg button,.send,.tabs button"); if (b) release(b); });
+    const st = document.getElementById("sticker");
+    if (st) {
+      st.addEventListener("pointerenter", () => animate(st, { rotate: [7, -6, 9, 7] }, { duration: 0.7 }));
+      st.addEventListener("click", () => animate(st, { scale: [1, 1.12, 1], rotate: [7, -8, 7] }, { duration: 0.6 }));
+    }
+  }catch(e){ /* без анимаций всё работает */ }
+})();
+</script>
+</body>
+</html>
