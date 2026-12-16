@@ -127,11 +127,7 @@ h1{font-size:clamp(34px,5.4vw,60px);line-height:1.04;letter-spacing:-.03em;margi
 section.s{padding:72px 0 0}
 section.s h2.t{font-size:clamp(26px,3.4vw,38px);letter-spacing:-.025em;line-height:1.1;margin:0 0 8px}
 section.s p.sub{color:var(--muted);margin:0 0 24px;max-width:720px}
-.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px 20px}
-.card .ic{width:42px;height:42px;border-radius:12px;background:color-mix(in srgb,var(--accent) 16%,transparent);display:flex;align-items:center;justify-content:center;font-size:22px;margin-bottom:14px}
-.card h3{margin:0 0 6px;font-size:18px;letter-spacing:-.01em}
-.card p{margin:0;color:var(--muted);font-size:15px}
 .moods{display:flex;flex-wrap:wrap;gap:10px}
 .mood{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 16px;font-weight:650}
 .mood small{display:block;color:var(--muted);font-weight:500;font-size:13px}
@@ -151,12 +147,10 @@ footer p{margin:0 0 8px;max-width:820px}
   .col{display:none}.col.show{display:block}
   .col h2,.col p.role{display:none}
   .phone{height:calc(100svh - 250px);min-height:560px;max-height:760px;border-width:7px;border-radius:38px}
-  .cards{grid-template-columns:1fr 1fr}
 }
 @media (max-width:640px){
   .wrap{padding:0 14px}
   .hero{padding:34px 0 8px}
-  .cards{grid-template-columns:1fr}
   .guide .go{display:none}
   .phone{border-width:0;border-radius:24px;height:calc(100svh - 230px)}
   .island{display:none}
@@ -205,7 +199,7 @@ footer p{margin:0 0 8px;max-width:820px}
     <div class="tabs" role="tablist" aria-label="Чаты">
       <button role="tab" type="button" data-role="boss" aria-selected="true">Руководитель<span class="badge" id="bd-boss"></span></button>
       <button role="tab" type="button" data-role="admin" aria-selected="false">Ассистент<span class="badge" id="bd-admin"></span></button>
-      <button role="tab" type="button" data-role="wife" aria-selected="false">Жена руководителя<span class="badge" id="bd-wife"></span></button>
+      <button role="tab" type="button" data-role="wife" aria-selected="false">Супруга руководителя<span class="badge" id="bd-wife"></span></button>
     </div>
 
     <noscript><p class="card" style="margin-top:16px">Для интерактивного макета нужен JavaScript. Ниже — описание, как работает бот.</p></noscript>
@@ -220,21 +214,10 @@ footer p{margin:0 0 8px;max-width:820px}
         <div class="phone" data-phone="admin"></div>
       </div>
       <div class="col" data-col="wife">
-        <h2>Жена руководителя</h2><p class="role">Наговаривает, что купить. Одна кнопка — «Заказать».</p>
+        <h2>Супруга руководителя</h2><p class="role">Наговаривает, что купить. Одна кнопка — «Заказать».</p>
         <div class="phone" data-phone="wife"></div>
       </div>
     </div>
-
-    <section class="s">
-      <h2 class="t reveal">Что изменилось в версии 2</h2>
-      <p class="sub reveal d1">По комментариям к макету от 14.12.</p>
-      <div class="cards">
-        <div class="card reveal d1"><div class="ic">🍲</div><h3>Настроение по таблице</h3><p>Кнопки — настроения из «Еда по настроению». Блюда — по оценке из 100. «Не Нра» не предлагаются, одно новое блюдо — строкой «Попробовать».</p></div>
-        <div class="card reveal d2"><div class="ic">⚡️</div><h3>Без согласования</h3><p>Руководитель выбрал — ассистент сразу заказывает, лимита нет. Руководителю приходит только время доставки.</p></div>
-        <div class="card reveal d3"><div class="ic">💬</div><h3>Отзыв через час</h3><p>«Что понравилось? Что не понравилось?» Ответ «пересолено» — и пара «место + блюдо» убирается без подтверждения.</p></div>
-        <div class="card reveal d3"><div class="ic">🎤</div><h3>Продукты голосом</h3><p>Жена руководителя наговаривает список. Ассистент собирает корзину, у неё одна кнопка — «Заказать».</p></div>
-      </div>
-    </section>
 
     <section class="s">
       <h2 class="t reveal">8 кнопок настроений</h2>
@@ -278,7 +261,7 @@ footer p{margin:0 0 8px;max-width:820px}
 "use strict";
 var MOODS=[{"b":"Вкусненькое","i":"😋","p":[["Веган искандер",99,false],["Лазанья",90,false],["Картофельное пюре со сливками",87,false],["Удон",null,true]]},{"b":"Жирненькое","i":"🧀","p":[["Паста с сыром",97,false],["Хачапури",82,false],["Драники",59,false],["Вок",null,true]]},{"b":"Сладенькое","i":"🍰","p":[["Мороженое",95,false],["Нео пахлава",50,false],["Яблочный пирог",40,false],["Блины с джемом",null,true]]},{"b":"Суши","i":"🍣","p":[["Филадельфия",91,false]]},{"b":"Healthy","i":"🥗","p":[["Сырники",78,false],["Кускус",50,false],["Кимчи",42,false],["Смузи боул типа Асай",null,true]]},{"b":"Фастфуд и пицца","i":"🍕","p":[["Картофель фри",80,false],["Бургер",null,false],["Пицца бурата",null,false]]},{"b":"Жиденькое","i":"🍲","p":[["Приворотный суп",98,false],["Рамен",80,false],["Борщ",70,false],["Фо бо",null,true]]},{"b":"Мучное","i":"🥐","p":[["Сэндвич",null,false],["Банг бао",null,true]]}];
 var RATE=5.7691;
-var NAMES={boss:"Руководитель",admin:"Ассистент",wife:"Жена руководителя"};
+var NAMES={boss:"Руководитель",admin:"Ассистент",wife:"Супруга руководителя"};
 var NEG=["пересол","недосол","холодн","остыл","невкусн","не вкусн","не понрав","пережар","недожар","подгор","горел","жестк","жёстк","резинов","испорч","несвеж","не свеж","протух","отврат","ужас","плох","гадост","пресн","переварен","разварен","недовар","сухов","сухое","сухая","сухой","не брать","не заказывать","больше не"];
 var POS=["понрав","вкусн","отличн","хорош","супер","класс","идеальн","свеж","нормальн","прекрасн","шикарн","огонь","топ"];
 var BASKET="Orgânicos da Fátima | 46 | Пятница, 10:00–14:00\nПомидоры органические — 1 кг, без замен\nАвокадо — 2 шт., одно спелое\nПовтор: 7";
@@ -533,7 +516,7 @@ function analyze(text){
   return [pos,neg];
 }
 function afterFb(r){S.fb[r]=null;el[r].sugg.innerHTML="";if(r==="boss"&&S.meal.status==="done"&&!S.meal.next){S.meal.next=true;skip("boss","⏩ Завтра, 17:00",nextDay)}
-  if(r==="boss")guide(8,"boss","Завтра закажите то же блюдо.","Ассистент увидит «Не брать», а бот не примет исключённую пару. Потом — чат жены руководителя: ответ на «Как ужин?» и список продуктов голосом.")}
+  if(r==="boss")guide(8,"boss","Завтра закажите то же блюдо.","Ассистент увидит «Не брать», а бот не примет исключённую пару. Потом — чат супруги руководителя: ответ на «Как ужин?» и список продуктов голосом.")}
 function fbOk(r){var fb=S.fb[r];if(!fb)return;bot(r,{text:"Спасибо! Рад, что понравилось."});bot("admin",{text:"👍 "+NAMES[r]+": всё понравилось · "+fbShort(fb)});afterFb(r)}
 function fbSkip(r){var fb=S.fb[r];if(!fb)return;bot(r,{text:"Хорошо, больше не спрашиваю об этой доставке."});afterFb(r)}
 function fbShort(fb){return fb.kind==="meal"?"№ "+S.meal.id+" · "+S.meal.place+" · "+S.meal.dish:"№ "+S.basket.id+" · "+S.basket.supplier}
@@ -571,7 +554,7 @@ function nextDay(){
 function adminTable(){bot("admin",{text:"Таблица загружена 16.12 17:00 · ссылка\nБлюд: 78, типов настроения: 10 → кнопок: 8.\nВкладка «Рестики», мест: 0.\n\nЧтобы заменить таблицу, пришлите ссылку или файл .xlsx / .csv."})}
 function adminExcl(){bot("admin",{text:S.excl.length?"Исключённые пары «место + блюдо»:\n"+S.excl.map(function(e){return "• "+e.dish+" · "+e.place+" — "+e.reason}).join("\n"):"Исключений нет."})}
 
-/* ---------- жена руководителя: корзина голосом ---------- */
+/* ---------- супруга руководителя: корзина голосом ---------- */
 function wifeIncoming(label,dur){
   if(S.fb.wife){return dur?feedbackVoice("wife",dur):feedbackText("wife",label)}
   S.wifeStarted=true;
@@ -589,7 +572,7 @@ function wifeIncoming(label,dur){
 }
 function newBasket(label,lead){S.wifeStarted=true;S.n++;S.basket={id:S.n,status:"new",supplier:"",cents:0,slot:"",items:"",repeat:0,notes:[label],plan:false};adminBasket(lead)}
 function adminBasket(lead){
-  var b=S.basket,st=b.status,lines=["№ "+b.id+" · Продукты · "+{new:"Ждёт корзины",offer:"Корзина ждёт «Заказать»",approved:"Можно оформлять",placed:"Оформлено",way:"В пути"}[st],"Жена руководителя · 16.12.2026"];
+  var b=S.basket,st=b.status,lines=["№ "+b.id+" · Продукты · "+{new:"Ждёт корзины",offer:"Корзина ждёт «Заказать»",approved:"Можно оформлять",placed:"Оформлено",way:"В пути"}[st],"Супруга руководителя · 16.12.2026"];
   if(b.supplier)lines.push("Корзина · "+b.supplier,b.slot,b.items,"Итого с доставкой "+money(b.cents));
   if(st==="new")lines.push("","Пожелания: "+b.notes.join("\n"));
   var kb=null;
@@ -598,7 +581,7 @@ function adminBasket(lead){
   if(st==="placed")kb=[[{t:"В пути",fn:basketWay},{t:"Получено",fn:basketGot,key:"bgot"+b.id}]];
   bot("admin",{head:lead,text:lines.join("\n"),kb:kb,group:"admin-basket"});
   if(st==="new")guide(3,"admin","Голосовое ушло ассистенту.","Ассистент слушает его и нажимает «Собрать корзину».");
-  if(st==="approved")guide(4,"admin","Жена руководителя нажала «Заказать».","Ассистент оформляет у поставщика и отмечает «Оформлено».");
+  if(st==="approved")guide(4,"admin","Супруга руководителя нажала «Заказать».","Ассистент оформляет у поставщика и отмечает «Оформлено».");
 }
 function basketStart(){
   bot("admin",{text:"Пришлите корзину. Первая строка — поставщик | сумма в R$ с доставкой | когда привезут. Дальше — позиции. «Повтор: 7» — напоминать каждые 7 дней."});
@@ -613,14 +596,14 @@ function basketText(t){
   S.expect.admin=null;el.admin.sugg.innerHTML="";
   b.supplier=head[0];b.cents=Math.round(parseFloat(amount)*100);b.slot=head[2];b.items=lines.slice(1).join("\n");b.status="offer";tick(2);
   wifeOffer(b.plan&&!b.edited?"Как в прошлый раз?":"");b.edited=true;
-  bot("admin",{text:"Корзина отправлена жене руководителя. Ждём «Заказать»."});
-  guide(4,"wife","Жене руководителя пришла корзина.","Одна кнопка — «Заказать». Изменить можно голосом.");
+  bot("admin",{text:"Корзина отправлена супруге руководителя. Ждём «Заказать»."});
+  guide(4,"wife","Супруге руководителя пришла корзина.","Одна кнопка — «Заказать». Изменить можно голосом.");
 }
 function wifeOffer(lead){
   var b=S.basket;
   bot("wife",{head:lead||("Корзина · "+b.supplier),text:(lead?"Корзина · "+b.supplier+"\n":"")+b.slot+"\n"+b.items+"\nИтого с доставкой "+money(b.cents),kb:[[{t:"Заказать",fn:wifeOrder}]],group:"wife-basket"});
 }
-function wifeOrder(){var b=S.basket;if(b.status!=="offer")return;b.status="approved";bot("wife",{text:"Передано ассистенту — он оформит заказ."+(b.repeat?" Напомню через "+b.repeat+" дн.":"")});adminBasket("Жена руководителя нажала «Заказать».")}
+function wifeOrder(){var b=S.basket;if(b.status!=="offer")return;b.status="approved";bot("wife",{text:"Передано ассистенту — он оформит заказ."+(b.repeat?" Напомню через "+b.repeat+" дн.":"")});adminBasket("Супруга руководителя нажала «Заказать».")}
 function basketPlaced(){var b=S.basket;b.status="placed";bot("wife",{text:"Заказ оформлен. Привезут: "+b.slot+"."});adminBasket("Отмечено как оформленное.")}
 function basketWay(){var b=S.basket;if(b.status!=="placed")return;b.status="way";bot("wife",{text:"Курьер в пути.",kb:[[{t:"Получено",fn:basketGot,key:"bgot"+b.id}]],group:"wife-basket"})}
 function basketGot(){var b=S.basket;if(b.status!=="placed"&&b.status!=="way")return;b.status="done";bot("wife",{text:"Спасибо! Через час спрошу, как вам заказ."});bot("admin",{text:"№ "+b.id+" · "+b.supplier+" · получено."},true);skip("wife","⏩ Прошёл час",function(){
@@ -631,7 +614,7 @@ function wifeAfterFb(){var b=S.basket;if(!b||b.repeat<1||b.afterFb)return;b.afte
 function repeatBasket(){
   var old=S.basket;S.n++;S.basket={id:S.n,status:"offer",supplier:old.supplier,cents:old.cents,slot:old.slot,items:old.items,repeat:old.repeat,notes:[],plan:true};
   sys("wife","Через "+old.repeat+" дней");tick(0);wifeOffer("Как в прошлый раз?");
-  bot("admin",{text:"Жене руководителя отправлено напоминание: № "+S.n+" · "+old.supplier+"."},true);
+  bot("admin",{text:"Супруге руководителя отправлено напоминание: № "+S.n+" · "+old.supplier+"."},true);
   guide(6,"wife","«Как в прошлый раз?» — та же корзина.","Нажмите «Заказать» или наговорите, что поменять: второй заказ не создастся.");
 }
 
